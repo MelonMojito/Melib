@@ -1,7 +1,6 @@
 # Melib
 
-Shared library for the Better with Utilities Suite family of mods on [Better than Adventure](https://betterthanadventure.net/). It holds the plumbing every one of those mods was duplicating.
-
+Shared library for the Better with Utilities Suite family of mods on [Better than Adventure](https://betterthanadventure.net/). It holds plumbing for every mod in the suite
 Melib must be installed alongside any mod that depends on it.
 
 ## What's in it
