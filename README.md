@@ -1,39 +1,58 @@
-# Example Mod
+# Melib
 
-Template for making Babric mods for BTA!
+Shared library for the *Better with…* mod family on [Better than Adventure](https://betterthanadventure.net/). It holds the plumbing every one of those mods was duplicating.
 
-**Note: *DO NOT fork this repository unless you want to contribute!***
+Melib must be installed alongside any mod that depends on it.
 
-## Prerequisites
-- JDK for Java 21 ([Eclipse Temurin](https://adoptium.net/temurin/releases/) recommended)
-- [Intellij IDEA](https://www.jetbrains.com/idea/download/) (Scroll down for the free community edition, if using linux **DO NOT** use the flatpak distribution)
-- Minecraft Development plugin (Optional, but highly recommended)
+## What's in it
 
-## Setup instructions
-   
+| Class | Purpose |
+| --- | --- |
+| `melib.util.Feedback` | Command feedback in base game text formatting: `success`, `error`, `destructive`, `successSilent`, `message`. Colours and plays a note per type, wraps `%s` args in gray brackets, and works for both a server player and a singleplayer client player. `Feedback.colored(value, color)` renders one argument in its own colour. |
+| `melib.util.TextColors` | Colour name → section code map, `getCodeOrHex`, `breakDownHex`. |
+| `melib.util.Teleport` | `teleport(x, y, z, player)` and a cross-dimension variant, both singleplayer-safe. |
+| `melib.util.Profiles` | `getProfileFromUsername` and a cached `getNameFromUUID` via the Mojang API. |
+| `melib.config.JsonFile<T>` | One JSON file holding one value, written with defaults on first read. |
+| `melib.config.FileStore<K, T>` | A directory of JSON files, one per entry, cached in memory. `FileStore.byUuid` for per-player files, `FileStore.byName` for named entries. |
+| `melib.command.ArgumentTypeUsername` | Brigadier argument type suggesting online usernames. |
+| `melib.MelibCommands` | Command registration hook, so mods don't each mixin into `CommandManager`. |
+| `melib.MelibServer` | `onStarted` and `onTick` hooks, so mods don't each mixin into `MinecraftServer`. |
 
-1. Click the `Use this template` button on this repo's page above (Will only appear if logged in). Choose `Create a new repository`, you will be redirected to a new page. Enter your repo's name and description, and hit `Create repository`.  
-   To get your project, open IntelliJ IDEA and click `Clone Repository` (`Get from VCS` on older versions). Select `Repository URL` and enter your repo's url
+## Using it
 
-2. After the project has finished importing, close it and open it again.  
-   If that does not work, open the right sidebar with `Gradle` on it, open `Tasks` > `fabric` and run `ideaSyncTask`.
+```kotlin
+repositories {
+    mavenLocal()
+}
+dependencies {
+    implementation("melonmodding:melib:1.0.0+8.0.1")
+}
+```
 
-3. Create a new run configuration by going in `Run > Edit Configurations`.  
-   Then click on the plus icon and select Gradle. In the `Tasks and Arguments` field enter `build`.  
-   Running it will build your finished jar files and put them in `build/libs/`.
+and in `fabric.mod.json`:
 
-4. Lastly, open `File` > `Settings` and head to `Build, Execution, Development` > `Build Tools` > `Gradle`.  
-   Make sure `Build and run using` and `Run tests using` is set to `Gradle`.
+```json
+"depends": { "melib": ">=1.0.0" }
+```
 
-5. Done! Now, all that's left is to change every mention of `examplemod` and `turniplabs` to your own mod id and mod group, respectively. Happy modding!
+Registering commands and lifecycle callbacks:
 
-## Tips
+```java
+MelibCommands.onServerRegister(() -> CommandManager.registerCommand(new CommandFoo()));
+MelibServer.onStarted(MyMod::afterServerStart);
+MelibServer.onTick(MyManager::tick);
+```
 
-1. If you haven't already you should join the BTA modding discord! https://discord.gg/FTUNJhswBT
-2. You can set your username when launching the client run configuration by setting `--username <username>` in your program arguments.
-3. When launching the server run configuration you may want to remove the `nogui` program argument in order to see the regular server GUI.
-4. In Intellij you can double press shift or press ctrl+N to search class files, change the search from the default `Project Files` to `All Places` you can easily explore the classes for your dependencies and even BTA itself.
-5. In Intellij if ctrl+left-click on a field or method you can quickly get information on when and where that field or method is assign or used.
-6. Ensure IntelliJ is updated to the latest version. This is important because this template uses the latest Gradle version and if your IntelliJ installation is outdated, it may not support the latest version.
-7. In the `examplemod.mixins.json` you'll see `"compatibilityLevel": "JAVA_${java}",` along with an error message from the `Minecraft Development` plugin stating `Cannot resolve compatibility level 'JAVA_${java}'`. You can safely ignore this. The Gradle build system has been set up to grab the Java version from your `gradle.properties` and replace `${java}` with it. So the compiled binary will properly have it as `JAVA_8`.
+Both are safe to call at any point: a callback registered after the corresponding event has already fired runs immediately, so load order can't silently drop it.
 
+## Building
+
+```
+./gradlew build
+```
+
+To make it resolvable to the other mods locally:
+
+```
+./gradlew publishToMavenLocal
+```

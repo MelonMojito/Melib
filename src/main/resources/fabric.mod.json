@@ -1,11 +1,11 @@
 {
 	"schemaVersion": 1,
-	"id": "examplemod",
+	"id": "melib",
 	"version": "${version}",
-	"name": "Example Mod",
-	"description": "This mod aims to help new BTA modders.",
+	"name": "Melib",
+	"description": "Shared library for the Better with Utilities Suite family of mods.",
 	"authors": [
-		"Turnip Labs"
+		"MelonMojito"
 	],
 	"contact": {
 		"homepage": "",
@@ -16,16 +16,17 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"turniplabs.examplemod.ExampleMod"
+			"melib.Melib"
 		]
 	},
 	"mixins": [
-		"examplemod.mixins.json"
+		"melib.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=${fabricloader}",
 		"minecraft": "*",
-		"java": ">=${java}"
+		"java": ">=${java}",
+		"halplibe": ">=${halplibe}"
 	},
 	"suggests": {
 		"modmenu": ">=${modmenu}"

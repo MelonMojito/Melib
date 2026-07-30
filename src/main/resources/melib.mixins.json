@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "melib.mixin",
+  "compatibilityLevel": "JAVA_${java}",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "CommandManagerMixin"
+  ],
+  "client": [],
+  "server": [
+    "MinecraftServerMixin"
+  ]
+}
