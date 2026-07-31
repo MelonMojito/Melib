@@ -20,4 +20,9 @@ public abstract class MinecraftServerMixin {
 	private void startServerInject(CallbackInfoReturnable<Boolean> cir){
 		MelibServer.fireStarted();
 	}
+
+	@Inject(at = @At("HEAD"), method = "stopServer")
+	private void stopServerInject(CallbackInfo ci){
+		MelibServer.fireStopping();
+	}
 }

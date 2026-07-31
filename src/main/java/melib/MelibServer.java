@@ -14,6 +14,7 @@ public class MelibServer {
 
 	private static final List<Runnable> startedCallbacks = new ArrayList<>();
 	private static final List<Runnable> tickCallbacks = new ArrayList<>();
+	private static final List<Runnable> stoppingCallbacks = new ArrayList<>();
 
 	private static boolean hasStarted = false;
 
@@ -28,6 +29,18 @@ public class MelibServer {
 	/** Runs every server tick. */
 	public static void onTick(Runnable callback) {
 		tickCallbacks.add(callback);
+	}
+
+	/** Runs as the server shuts down, for flushing and closing resources. */
+	public static void onStopping(Runnable callback) {
+		stoppingCallbacks.add(callback);
+	}
+
+	public static void fireStopping() {
+		hasStarted = false;
+		for (Runnable callback : new ArrayList<>(stoppingCallbacks)) {
+			runOnce(callback, "server stop");
+		}
 	}
 
 	public static void fireStarted() {
